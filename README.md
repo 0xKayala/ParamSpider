@@ -110,6 +110,14 @@ As it fetches the parameters from web archive data,
 so chances of false positives are high.
 ```
 
+### Helper:
+```
+nvim setup-paramspider.sh
+chmod +x setup-paramspider.sh
+./setup-paramspider.sh
+```
+
+
 ## Contributing to ParamSpider:
 
  - Report bugs, missing best practices 
