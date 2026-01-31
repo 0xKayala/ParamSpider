@@ -20,12 +20,12 @@
 ## Usage instructions:
 
 ```
-Note: Use python 3.7+
+Requires: Python 3.8+
 
 $ git clone https://github.com/0xKayala/ParamSpider
 $ cd ParamSpider
-$ pip3 install -r requirements.txt
-$ python3 paramspider.py --domain hackerone.com
+$ pip install -r requirements.txt
+$ python paramspider.py --domain hackerone.com
 ```
 
   
@@ -34,27 +34,30 @@ $ python3 paramspider.py --domain hackerone.com
 
 ```
 1 - For a simple scan [without the --exclude parameter]
-$ python3 paramspider.py --domain hackerone.com
+$ python paramspider.py --domain hackerone.com
 -> Output ex : https://hackerone.com/test.php?q=FUZZ
 
-2 - For excluding urls with specific extensions
-$ python3 paramspider.py --domain hackerone.com --exclude php,jpg,svg
+2 - For excluding URLs with specific extensions
+$ python paramspider.py --domain hackerone.com --exclude php,jpg,svg
 
 3 - For finding nested parameters
-$ python3 paramspider.py --domain hackerone.com --level high
+$ python paramspider.py --domain hackerone.com --level high
 -> Output ex : https://hackerone.com/test.php?p=test&q=FUZZ
 
-4 - Saving the results
-$ python3 paramspider.py --domain hackerone.com --exclude php,jpg --output hackerone.txt
+4 - Saving the results to a file
+$ python paramspider.py --domain hackerone.com --exclude php,jpg --output hackerone.txt
 
-5 - Using with a custom placeholder text (default is FUZZ), e.g. don't add a placeholder
-$ python3 paramspider.py --domain hackerone.com --placeholder FUZZ2
+5 - Using a custom placeholder (default is FUZZ)
+$ python paramspider.py --domain hackerone.com --placeholder CUSTOM
 
-6 - Using the quiet mode (without printing the URLs on screen)
-$ python3 paramspider.py --domain hackerone.com --quiet
+6 - Using quiet mode (suppress console output)
+$ python paramspider.py --domain hackerone.com --quiet
 
-7 - Exclude subdomains [for parameters from domain+subdomains, do not specify this argument]
-$ python3 paramspider.py --domain hackerone.com --subs False 
+7 - Exclude subdomains (default includes subdomains)
+$ python paramspider.py --domain hackerone.com --subs False 
+
+8 - Retry failed requests (e.g., for 4xx/5xx errors)
+$ python paramspider.py --domain hackerone.com --retries 5
 ```
 
 ## ParamSpider + GF (for massive pwnage)
@@ -96,7 +99,7 @@ $ gf wordpress domain.txt //for wordpress urls
 ## Example :
 
 ```
-$ python3 paramspider.py --domain bugcrowd.com --exclude woff,css,js,png,svg,php,jpg --output bugcrowd.txt
+$ python paramspider.py --domain bugcrowd.com --exclude woff,css,js,png,svg,php,jpg --output bugcrowd.txt
 ```
   
 
