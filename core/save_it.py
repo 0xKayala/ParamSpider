@@ -1,27 +1,38 @@
 import os
-import errno
+import json
+import sys
+from typing import List, Optional
 
 
-def save_func(final_urls , outfile , domain):
+def save_func(final_urls: List[str], outfile: Optional[str], domain: str, as_json: bool = False) -> None:
+    """
+    Save extracted URLs to a file.
+    
+    Args:
+        final_urls: List of URLs to save
+        outfile: Output filename (optional, defaults to output/{domain}.txt)
+        domain: Domain name (used for default output filename)
+        as_json: If True, write JSON format instead of plain text
+    """
     if outfile:
-        if "/" in outfile:
-            filename = f'{outfile}'
-        else : 
-            filename = f'output/{outfile}'
-    else :
-        filename = f"output/{domain}.txt"
-    
-    if os.path.exists(filename):
-        os.remove(filename)
+        filename = outfile if "/" in outfile else f'output/{outfile}'
+    else:
+        ext = ".json" if as_json else ".txt"
+        filename = f"output/{domain}{ext}"
 
-    if not os.path.exists(os.path.dirname(filename)):
-        try:
-            os.makedirs(os.path.dirname(filename))
-        except OSError as exc: 
-            if exc.errno != errno.EEXIST:
-                raise
-    
-    
-    for i in final_urls:
-        with open(filename, "a" , encoding="utf-8") as f:
-            f.write(i+"\n")
+    dirpath = os.path.dirname(filename)
+    if dirpath:
+        os.makedirs(dirpath, exist_ok=True)
+
+    with open(filename, "w", encoding="utf-8") as f:
+        if as_json:
+            json.dump({"domain": domain, "parameters": final_urls, "count": len(final_urls)}, f, indent=2)
+            f.write("\n")
+        else:
+            f.write("\n".join(final_urls) + "\n")
+
+
+def print_json(final_urls: List[str], domain: str) -> None:
+    """Write JSON to stdout."""
+    json.dump({"domain": domain, "parameters": final_urls, "count": len(final_urls)}, sys.stdout, indent=2)
+    sys.stdout.write("\n")

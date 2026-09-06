@@ -5,69 +5,96 @@
 
 ## Key Features:
 
-- Finds parameters from web archives of the entered domain.
+- Mines parameters from web archives (Wayback Machine) without touching the target host
+- Discovers parameters from subdomains by default
+- Supports JSON output for tool chaining (`--json`)
+- Pipes results directly to stdout (`--stdout`) for use with `httpx`, `nuclei`, `grep`, etc.
+- Excludes URLs by file extension (`--exclude`)
+- Finds nested parameters (`--level high`)
+- Custom placeholder string (`--placeholder`)
+- Connection pooling for faster retries
+- Retry logic with configurable attempts
 
-- Finds parameters from subdomains as well.
-
-- Gives support to exclude urls with specific extensions.
-
-- Saves the output result in a nice and clean manner.
-
-- It mines the parameters from web archives (without interacting with the target host)
-
-  
 
 ## Usage instructions:
 
 ```
-Note: Use python 3.7+
+Requires: Python 3.8+
 
-$ git clone https://github.com/0xKayala/ParamSpider
+$ git clone https://github.com/viphacker100/ParamSpider
 $ cd ParamSpider
-$ pip3 install -r requirements.txt
-$ python3 paramspider.py --domain hackerone.com
+$ pip install -r requirements.txt
+$ python paramspider.py --domain hackerone.com
 ```
 
-  
 
-## Usage options :
+## Usage options:
 
 ```
-1 - For a simple scan [without the --exclude parameter]
-$ python3 paramspider.py --domain hackerone.com
--> Output ex : https://hackerone.com/test.php?q=FUZZ
+1 - Simple scan (includes subdomains by default)
+$ python paramspider.py --domain hackerone.com
+-> Output: https://hackerone.com/test.php?q=FUZZ
 
-2 - For excluding urls with specific extensions
-$ python3 paramspider.py --domain hackerone.com --exclude php,jpg,svg
+2 - Exclude URLs with specific extensions
+$ python paramspider.py --domain hackerone.com --exclude php,jpg,svg
 
-3 - For finding nested parameters
-$ python3 paramspider.py --domain hackerone.com --level high
--> Output ex : https://hackerone.com/test.php?p=test&q=FUZZ
+3 - Find nested parameters
+$ python paramspider.py --domain hackerone.com --level high
+-> Output: https://hackerone.com/test.php?p=test&q=FUZZ
 
-4 - Saving the results
-$ python3 paramspider.py --domain hackerone.com --exclude php,jpg --output hackerone.txt
+4 - Save results to a file
+$ python paramspider.py --domain hackerone.com --exclude php,jpg --output hackerone.txt
 
-5 - Using with a custom placeholder text (default is FUZZ), e.g. don't add a placeholder
-$ python3 paramspider.py --domain hackerone.com --placeholder FUZZ2
+5 - Custom placeholder (default is FUZZ)
+$ python paramspider.py --domain hackerone.com --placeholder CUSTOM
 
-6 - Using the quiet mode (without printing the URLs on screen)
-$ python3 paramspider.py --domain hackerone.com --quiet
+6 - Quiet mode (suppress console output)
+$ python paramspider.py --domain hackerone.com --quiet
 
-7 - Exclude subdomains [for parameters from domain+subdomains, do not specify this argument]
-$ python3 paramspider.py --domain hackerone.com --subs False 
+7 - Exclude subdomains
+$ python paramspider.py --domain hackerone.com --subs false
+
+8 - Retry failed requests
+$ python paramspider.py --domain hackerone.com --retries 5
+
+9 - JSON output (for tool chaining)
+$ python paramspider.py --domain hackerone.com --json
+-> Output: {"domain": "hackerone.com", "parameters": [...], "count": 123}
+
+10 - Pipe to stdout only (no file saved)
+$ python paramspider.py --domain hackerone.com --stdout
+
+11 - Pipe JSON to stdout (for httpx, nuclei, etc.)
+$ python paramspider.py --domain hackerone.com --json --stdout | httpx -silent
+$ python paramspider.py --domain hackerone.com --json --stdout | nuclei -t params.yaml
+
+12 - Version check
+$ python paramspider.py --version
 ```
+
+
+## CLI flags:
+
+| Flag | Description | Default |
+|------|-------------|---------|
+| `-d, --domain` | Target domain (required) | — |
+| `-s, --subs` | Include subdomains (`true`/`false`) | `true` |
+| `-l, --level` | `high` for nested parameters | — |
+| `-e, --exclude` | Comma-separated extensions to skip | — |
+| `-o, --output` | Output filename | `output/{domain}.txt` |
+| `-p, --placeholder` | Placeholder string for parameter values | `FUZZ` |
+| `-q, --quiet` | Suppress console output | `false` |
+| `-r, --retries` | Number of retries on error | `3` |
+| `--json` | Output in JSON format | `false` |
+| `--stdout` | Print to stdout only (no file) | `false` |
+| `--version` | Show version | — |
+
 
 ## ParamSpider + GF (for massive pwnage)
 
-  
+Let's say you have already installed ParamSpider and now you want to filter out the juicy parameters from plethora of parameters. No worries you can easily do it using [GF(by tomnomnom)](https://github.com/tomnomnom/gf).
 
-Let's say you have already installed ParamSpider and now you want to filter out the juicy parameters from plethora of parameters. No worries you can easily do it using [GF(by tomnomnom)](https://github.com/tomnomnom/gf) .
-
-  
-
-**Note** : Make sure you have [go](https://golang.org/doc/install) properly installed on your machine .
-
-  
+**Note**: Make sure you have [go](https://golang.org/doc/install) properly installed on your machine.
 
 **Follow along this:**
 
@@ -84,26 +111,23 @@ Note: Paste JSON files(https://github.com/0xKayala/ParamSpider/tree/master/gf_pr
 
 Now run ParamSpider and navigate to the output directory
 
-$ gf redirect domain.txt //for potential open redirect/SSRF parameters
-$ gf xss domain.txt //for potential xss vulnerable parameters
-$ gf potential domain.txt //for xss + ssrf + open redirect parameters
-$ gf wordpress domain.txt //for wordpress urls
-
-[More GF profiles to be added in future]
+$ gf redirect domain.txt   # for potential open redirect/SSRF parameters
+$ gf xss domain.txt        # for potential xss vulnerable parameters
+$ gf potential domain.txt  # for xss + ssrf + open redirect parameters
+$ gf wordpress domain.txt  # for wordpress urls
 ```
 
 
-## Example :
+## Example:
 
 ```
-$ python3 paramspider.py --domain bugcrowd.com --exclude woff,css,js,png,svg,php,jpg --output bugcrowd.txt
+$ python paramspider.py --domain bugcrowd.com --exclude woff,css,js,png,svg,php,jpg --output bugcrowd.txt
 ```
-  
 
 ![](https://raw.githubusercontent.com/0xKayala/ParamSpider/master/static/example.PNG)
 
-  
-### Note :
+
+### Note:
 
 ```
 As it fetches the parameters from web archive data,
@@ -118,10 +142,6 @@ so chances of false positives are high.
  - Help in Fixing bugs
  - Submit Pull requests 
 
- 
-  
-
 ### My Twitter :
 
-
-**Say hello** : [0xAsm0d3us](https://twitter.com/0xAsm0d3us)
+**Say hello**: [0xAsm0d3us](https://twitter.com/0xAsm0d3us)
